@@ -1,0 +1,401 @@
+{
+  "created_by": "notebooks/automl_v02.ipynb",
+  "data": {
+    "file": "data/processed/pd_speech_clean.csv",
+    "training_people": 201,
+    "training_recordings": 602,
+    "test_people_used": false
+  },
+  "oof_predictions_file": "data/processed/automl_v02_oof_predictions.csv",
+  "threshold_rule": "highest threshold on the per-person probability (mean of the recordings, then of the repetitions) with an out-of-fold per-person sensitivity >= 0.9, rounded down to 3 decimals",
+  "pre_registered_rule": {
+    "rule": "highest mean per-person ROC AUC over the 10 outer folds (nested CV, 5 folds by person x 2 repetitions); if the paired gap to the top is smaller than the std of that gap, the simplest model (order fixed before the run)",
+    "status": "replaced by corrected_rule before any use of the test people",
+    "selected_model": {
+      "name": "Decision tree",
+      "role": "pre-registered rule (replaced)",
+      "cv_per_person": {
+        "AUC": "0.838 ± 0.059",
+        "BA": "0.756 ± 0.071",
+        "sensitivity": "0.847 ± 0.093",
+        "specificity": "0.665 ± 0.110"
+      },
+      "pipeline_steps": [
+        "corr: CorrFilter()",
+        "scale: StandardScaler()",
+        "select: SelectKBest(k=50)",
+        "clf: DecisionTreeClassifier(class_weight='balanced', max_depth=3, min_samples_leaf=10, random_state=0)"
+      ],
+      "hyperparameters": {
+        "select": "ANOVA k=50",
+        "max_depth": 3,
+        "min_samples_leaf": 10
+      },
+      "features_after_correlation_filter": 619,
+      "k_selected_features": 50,
+      "calibration": null,
+      "inner_cv_auc": 0.7526,
+      "hyperparameters_in_the_outer_folds": {
+        "select=ANOVA k=50, max_depth=None, min_samples_leaf=10": 4,
+        "select=ANOVA k=50, max_depth=3, min_samples_leaf=10": 2,
+        "select=ANOVA k=50, max_depth=3, min_samples_leaf=5": 2,
+        "select=ANOVA k=50, max_depth=5, min_samples_leaf=5": 1,
+        "select=ANOVA k=50, max_depth=3, min_samples_leaf=1": 1
+      },
+      "decision_threshold": 0.412,
+      "oof_per_person_at_threshold": {
+        "sensitivity": 0.9,
+        "specificity": 0.588
+      },
+      "threshold_stability": {
+        "repetition 0": {
+          "sensitivity": 0.92,
+          "specificity": 0.627,
+          "own_threshold": 0.484
+        },
+        "repetition 1": {
+          "sensitivity": 0.827,
+          "specificity": 0.627,
+          "own_threshold": 0.322
+        }
+      }
+    }
+  },
+  "corrected_rule": {
+    "rule": "highest mean per-person ROC AUC over the 10 outer folds (nested CV, 5 folds by person x 2 repetitions); every model whose mean per-person AUC is within one fold std of the top model's per-person AUC is tied; the simplest tied model (same order) is the primary model",
+    "justification": "the pre-registered criterion compares each gap with the std of that same gap, so models with unstable fold results count as tied while stable models closer to the top do not; it selected the decision tree, one of the lowest AUCs",
+    "when": "team decision after seeing the cross-validation results, before any use of the test people",
+    "top_model": "Soft voting (4 tuned models)",
+    "fold_std_of_top_model_auc": 0.053,
+    "tied_models": [
+      "Logistic regression",
+      "Decision tree",
+      "SVM (RBF)",
+      "k-NN",
+      "Bagging of trees",
+      "Bagging of SVM",
+      "Random forest",
+      "Gradient boosting (HGB)",
+      "MLP",
+      "Soft voting (4 tuned models)",
+      "Stacking (logistic meta-model)"
+    ],
+    "simplicity_order": [
+      "Logistic regression",
+      "Decision tree",
+      "k-NN",
+      "SVM (RBF)",
+      "MLP",
+      "Bagging of trees",
+      "Random forest",
+      "Gradient boosting (HGB)",
+      "Bagging of SVM",
+      "Soft voting (4 tuned models)",
+      "Stacking (logistic meta-model)"
+    ]
+  },
+  "primary_model": {
+    "name": "Logistic regression",
+    "role": "primary",
+    "cv_per_person": {
+      "AUC": "0.858 ± 0.058",
+      "BA": "0.773 ± 0.082",
+      "sensitivity": "0.820 ± 0.092",
+      "specificity": "0.726 ± 0.099"
+    },
+    "pipeline_steps": [
+      "corr: CorrFilter()",
+      "scale: StandardScaler()",
+      "select: SelectFromModel(estimator=LogisticRegression(C=0.05, class_weight='balanced', l1_ratio=1, max_iter=2000, random_state=0, solver='liblinear', tol=0.001))",
+      "clf: LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)"
+    ],
+    "hyperparameters": {
+      "select": "L1 logistic (C=0.05)",
+      "C": 0.01
+    },
+    "features_after_correlation_filter": 619,
+    "k_selected_features": 31,
+    "calibration": null,
+    "inner_cv_auc": 0.8604,
+    "hyperparameters_in_the_outer_folds": {
+      "select=L1 logistic (C=0.05), C=0.01": 8,
+      "select=ANOVA k=50, C=0.1": 1,
+      "select=ANOVA k=50, C=0.01": 1
+    },
+    "decision_threshold": 0.392,
+    "oof_per_person_at_threshold": {
+      "sensitivity": 0.9,
+      "specificity": 0.667
+    },
+    "threshold_stability": {
+      "repetition 0": {
+        "sensitivity": 0.9,
+        "specificity": 0.647,
+        "own_threshold": 0.394
+      },
+      "repetition 1": {
+        "sensitivity": 0.887,
+        "specificity": 0.647,
+        "own_threshold": 0.349
+      }
+    }
+  },
+  "secondary_models": [
+    {
+      "name": "Stacking (logistic meta-model)",
+      "role": "secondary",
+      "cv_per_person": {
+        "AUC": "0.864 ± 0.048",
+        "BA": "0.785 ± 0.087",
+        "sensitivity": "0.823 ± 0.099",
+        "specificity": "0.746 ± 0.118"
+      },
+      "ensemble": "LogisticRegression(class_weight='balanced') meta-model on grouped out-of-fold probabilities of the 4 tuned models (built by hand)",
+      "base_models": {
+        "Logistic regression": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectFromModel(estimator=LogisticRegression(C=0.05, class_weight='balanced', l1_ratio=1, max_iter=2000, random_state=0, solver='liblinear', tol=0.001))",
+            "clf: LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)"
+          ],
+          "hyperparameters": {
+            "select": "L1 logistic (C=0.05)",
+            "C": 0.01
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 31,
+          "calibration": null,
+          "inner_cv_auc": 0.8604
+        },
+        "Decision tree": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectKBest(k=50)",
+            "clf: DecisionTreeClassifier(class_weight='balanced', max_depth=3, min_samples_leaf=10, random_state=0)"
+          ],
+          "hyperparameters": {
+            "select": "ANOVA k=50",
+            "max_depth": 3,
+            "min_samples_leaf": 10
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 50,
+          "calibration": null,
+          "inner_cv_auc": 0.7526
+        },
+        "SVM (RBF)": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectFromModel(estimator=LogisticRegression(C=0.05, class_weight='balanced', l1_ratio=1, max_iter=2000, random_state=0, solver='liblinear', tol=0.001))",
+            "clf: SVC(C=0.1, class_weight='balanced', gamma=0.01)"
+          ],
+          "hyperparameters": {
+            "select": "L1 logistic (C=0.05)",
+            "C": 0.1,
+            "gamma": 0.01
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 31,
+          "calibration": "sigmoid on grouped out-of-fold decision values (3 folds by person)",
+          "inner_cv_auc": 0.8525
+        },
+        "k-NN": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectKBest(k=50)",
+            "clf: KNeighborsClassifier(n_neighbors=21, weights='distance')"
+          ],
+          "hyperparameters": {
+            "select": "ANOVA k=50",
+            "n_neighbors": 21
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 50,
+          "calibration": null,
+          "inner_cv_auc": 0.837
+        }
+      },
+      "meta_model": {
+        "coefficients": {
+          "Logistic regression": 1.3975,
+          "Decision tree": 0.4818,
+          "SVM (RBF)": 1.2228,
+          "k-NN": 2.9197
+        },
+        "intercept": -3.9852
+      },
+      "hyperparameters_in_the_outer_folds": null,
+      "decision_threshold": 0.365,
+      "oof_per_person_at_threshold": {
+        "sensitivity": 0.9,
+        "specificity": 0.667
+      },
+      "threshold_stability": {
+        "repetition 0": {
+          "sensitivity": 0.893,
+          "specificity": 0.647,
+          "own_threshold": 0.346
+        },
+        "repetition 1": {
+          "sensitivity": 0.907,
+          "specificity": 0.608,
+          "own_threshold": 0.373
+        }
+      }
+    },
+    {
+      "name": "Soft voting (4 tuned models)",
+      "role": "secondary",
+      "cv_per_person": {
+        "AUC": "0.874 ± 0.053",
+        "BA": "0.756 ± 0.054",
+        "sensitivity": "0.913 ± 0.076",
+        "specificity": "0.599 ± 0.121"
+      },
+      "ensemble": "VotingClassifier(voting='soft'), equal weights, of the 4 tuned models",
+      "base_models": {
+        "Logistic regression": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectFromModel(estimator=LogisticRegression(C=0.05, class_weight='balanced', l1_ratio=1, max_iter=2000, random_state=0, solver='liblinear', tol=0.001))",
+            "clf: LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)"
+          ],
+          "hyperparameters": {
+            "select": "L1 logistic (C=0.05)",
+            "C": 0.01
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 31,
+          "calibration": null,
+          "inner_cv_auc": 0.8604
+        },
+        "Decision tree": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectKBest(k=50)",
+            "clf: DecisionTreeClassifier(class_weight='balanced', max_depth=3, min_samples_leaf=10, random_state=0)"
+          ],
+          "hyperparameters": {
+            "select": "ANOVA k=50",
+            "max_depth": 3,
+            "min_samples_leaf": 10
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 50,
+          "calibration": null,
+          "inner_cv_auc": 0.7526
+        },
+        "SVM (RBF)": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectFromModel(estimator=LogisticRegression(C=0.05, class_weight='balanced', l1_ratio=1, max_iter=2000, random_state=0, solver='liblinear', tol=0.001))",
+            "clf: SVC(C=0.1, class_weight='balanced', gamma=0.01)"
+          ],
+          "hyperparameters": {
+            "select": "L1 logistic (C=0.05)",
+            "C": 0.1,
+            "gamma": 0.01
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 31,
+          "calibration": "sigmoid on grouped out-of-fold decision values (3 folds by person)",
+          "inner_cv_auc": 0.8525
+        },
+        "k-NN": {
+          "pipeline_steps": [
+            "corr: CorrFilter()",
+            "scale: StandardScaler()",
+            "select: SelectKBest(k=50)",
+            "clf: KNeighborsClassifier(n_neighbors=21, weights='distance')"
+          ],
+          "hyperparameters": {
+            "select": "ANOVA k=50",
+            "n_neighbors": 21
+          },
+          "features_after_correlation_filter": 619,
+          "k_selected_features": 50,
+          "calibration": null,
+          "inner_cv_auc": 0.837
+        }
+      },
+      "hyperparameters_in_the_outer_folds": null,
+      "decision_threshold": 0.52,
+      "oof_per_person_at_threshold": {
+        "sensitivity": 0.9,
+        "specificity": 0.667
+      },
+      "threshold_stability": {
+        "repetition 0": {
+          "sensitivity": 0.9,
+          "specificity": 0.608,
+          "own_threshold": 0.521
+        },
+        "repetition 1": {
+          "sensitivity": 0.88,
+          "specificity": 0.627,
+          "own_threshold": 0.499
+        }
+      }
+    },
+    {
+      "name": "Gradient boosting (HGB)",
+      "role": "secondary",
+      "cv_per_person": {
+        "AUC": "0.870 ± 0.056",
+        "BA": "0.775 ± 0.042",
+        "sensitivity": "0.903 ± 0.067",
+        "specificity": "0.647 ± 0.116"
+      },
+      "pipeline_steps": [
+        "corr: CorrFilter()",
+        "scale: StandardScaler()",
+        "select: SelectKBest(k=50)",
+        "clf: HistGradientBoostingClassifier(class_weight='balanced', early_stopping=False, l2_regularization=1.0, max_depth=3, random_state=0)"
+      ],
+      "hyperparameters": {
+        "select": "ANOVA k=50",
+        "max_depth": 3
+      },
+      "features_after_correlation_filter": 619,
+      "k_selected_features": 50,
+      "calibration": null,
+      "inner_cv_auc": null,
+      "hyperparameters_in_the_outer_folds": {
+        "select=ANOVA k=50, max_depth=3": 10
+      },
+      "decision_threshold": 0.519,
+      "oof_per_person_at_threshold": {
+        "sensitivity": 0.9,
+        "specificity": 0.686
+      },
+      "threshold_stability": {
+        "repetition 0": {
+          "sensitivity": 0.887,
+          "specificity": 0.706,
+          "own_threshold": 0.5
+        },
+        "repetition 1": {
+          "sensitivity": 0.887,
+          "specificity": 0.667,
+          "own_threshold": 0.507
+        }
+      }
+    }
+  ],
+  "secondary_models_note": "evaluated on the test people in week 4 for comparison only; the primary model stays the only official result, whatever the test scores of the secondary models",
+  "seeds": {
+    "models_and_inner_cv": 0,
+    "outer_cv": [
+      0,
+      1
+    ]
+  },
+  "scikit_learn": "1.9.1"
+}
