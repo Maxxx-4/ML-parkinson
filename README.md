@@ -2,7 +2,7 @@
 
 We predict from the voice if someone has Parkinson.
 
-ML project, ESILV 2026 · Maxence Périnel, Octave Goudon
+ML project, ESILV 2026 · Maxence PERINEL, Octave GOUDON
 
 Dataset: [UCI Parkinson's Disease Classification](https://archive.ics.uci.edu/dataset/470/parkinson+s+disease+classification) (Sakar et al., 2019), 252 people, 3 recordings each, 75% with Parkinson.
 
