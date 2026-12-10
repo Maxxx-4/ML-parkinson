@@ -133,7 +133,7 @@ The teacher's three rules, as written in our week 3 log: (1) never paste raw dat
 - `SVC(probability=True)` only affects the SVM, soft voting and stacking probabilities, not the final model;
 - a paired bootstrap by person shows no clear difference between the final model and the baseline, and no equivalence either;
 - with a per-person inner score the grid search would choose C = 0.1 instead of 0.01;
-- the `gender` column is never selected, but 18 of the 50 selected features are strongly linked to gender;
+- the `gender` column is never selected, but 9 of the 50 selected features differ strongly between gender codes;
 - `final_evaluation.ipynb` could not run without git or Internet.
 
 **What we checked and corrected:** `final_evaluation.ipynb` was changed so that the git check is optional (AI_AUDIT, error 6). We compared the new notebook with the committed version: only the git cells changed. It was run with git online, with git offline and without the `.git` folder, and `test_results.json` stayed identical except the runtime. The model and the threshold were not changed.

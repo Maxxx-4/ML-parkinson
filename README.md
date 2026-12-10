@@ -43,7 +43,7 @@ Notebook: [`notebooks/automl_v03.ipynb`](notebooks/automl_v03.ipynb). Saved choi
 - Models tested: logistic regression, Naive Bayes, k-NN, decision tree, SVM, bagging of trees and of SVM, random forest, gradient boosting, soft vote, stacking, MLP.
 - No model is clearly better than the week 2 baseline (per-person ROC AUC 0.845 ± 0.055): the models go from 0.794 to 0.848 and every paired difference is smaller than its std.
 - Imbalance: `class_weight`, SMOTE and undersampling trade recall for specificity (specificity +0.184 to +0.204) without changing the ROC AUC; we keep `class_weight="balanced"`.
-- Does feature selection help? Filter, embedded, wrapper and PCA vs all 718 features: no clear difference (ROC AUC differences from -0.017 to +0.008), so 50 features do as well as 718.
+- Does feature selection help? Filter, embedded, wrapper and PCA vs all 718 features: no clear difference (ROC AUC differences from -0.017 to +0.008), so 50 features give no clear gain or loss compared with 718 (equivalence is not shown, see `notebooks/statistical_checks.ipynb`).
 - Final model, by a rule written before the run (simplest model tied with the best): logistic regression, `SelectKBest` k = 50, C = 0.01, per-person ROC AUC 0.846 ± 0.062.
 - Threshold 0.379: highest threshold with an out-of-fold recall ≥ 0.90 (recall 0.900, specificity 0.667).
 
@@ -53,7 +53,7 @@ Notebook: [`notebooks/final_evaluation.ipynb`](notebooks/final_evaluation.ipynb)
 
 - Official result (primary model, threshold 0.379, 38 Parkinson and 13 healthy people, 95% intervals): ROC AUC 0.796 [0.654, 0.923], balanced accuracy 0.729 [0.586, 0.870], recall 0.842 [0.696, 0.926], specificity 0.615 [0.355, 0.823].
 - The recall is below the 0.90 target, and every test score of the primary model is a little below its cross-validation mean.
-- Secondary models (baseline, bagging of trees, stacking, MLP): ROC AUC 0.806 to 0.816, all intervals overlap with the primary model, so no clear difference; 50 features do as well as 718.
+- Secondary models (baseline, bagging of trees, stacking, MLP): ROC AUC 0.806 to 0.816, all intervals overlap with the primary model, so the test shows no clear difference between the models (51 people are too few to show one).
 - Gender warning: specificity 0.800 for gender code 0 (10 healthy people) but 0.000 for code 1 (3 healthy people), the same direction as in cross-validation (0.806 vs 0.450); too few people to conclude.
 
 History: `automl_v01.ipynb`, `automl_v02.ipynb` and `feature_reduction.ipynb` are kept as the record of week 3; they used methods outside the course and were replaced by `automl_v03.ipynb`.
@@ -81,6 +81,7 @@ ML-parkinson/
 │   ├── feature_reduction.ipynb             week 3 history
 │   ├── automl_v02.ipynb                    week 3 history
 │   ├── automl_v03.ipynb                    course models, nested CV, experiments, final model and test plan
+│   ├── statistical_checks.ipynb            audit checks on the training people (no test data)
 │   └── final_evaluation.ipynb              single evaluation on the 51 test people
 ├── report/                                 final report
 └── ai_governance/
@@ -100,11 +101,12 @@ jupyter notebook notebooks/feature_reduction.ipynb # week 3 history
 jupyter notebook notebooks/automl_v02.ipynb        # week 3 history
 jupyter notebook notebooks/automl_v03.ipynb
 jupyter notebook notebooks/final_evaluation.ipynb
+jupyter notebook notebooks/statistical_checks.ipynb
 ```
 
-Keep `N_JOBS=1` (default): `N_JOBS` > 1 does not work with our Python installation. Times on our computer: `automl_v01` about 49 minutes, `automl_v02` 12.7 minutes, `automl_v03` about 25 minutes, `final_evaluation` about 1.5 minutes.
+Keep `N_JOBS=1` (default): `N_JOBS` > 1 does not work with our Python installation. Times on our computer: `automl_v01` about 49 minutes, `automl_v02` 12.7 minutes, `automl_v03` about 25 minutes, `final_evaluation` about 1.5 minutes, `statistical_checks` about 1 minute.
 
-`final_evaluation.ipynb` first checks in git that the test plan is committed and pushed, and stops otherwise.
+`final_evaluation.ipynb` first checks in git that the test plan was committed before the test (commit 5767645). Without the git history or offline, it says so and continues. It was re-run on 10 December after this change: all results are identical except the runtime.
 
 ## AI use
 
