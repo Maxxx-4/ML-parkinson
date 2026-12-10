@@ -56,7 +56,7 @@ Notebook: [`notebooks/final_evaluation.ipynb`](notebooks/final_evaluation.ipynb)
 - Secondary models (baseline, bagging of trees, stacking, MLP): ROC AUC 0.806 to 0.816, all intervals overlap with the primary model, so the test shows no clear difference between the models (51 people are too few to show one).
 - Gender warning: specificity 0.800 for gender code 0 (10 healthy people) but 0.000 for code 1 (3 healthy people), the same direction as in cross-validation (0.806 vs 0.450); too few people to conclude.
 
-History: `automl_v01.ipynb`, `automl_v02.ipynb` and `feature_reduction.ipynb` are kept as the record of week 3; they used methods outside the course and were replaced by `automl_v03.ipynb`.
+History: the week 3 notebooks (`automl_v01`, `feature_reduction`, `automl_v02`) and their files are in `notebooks/archive_week3/` and `data/processed/archive_week3/`. They used methods outside the course and were replaced by `automl_v03.ipynb`; they were not re-run after the move.
 
 ## Structure
 
@@ -73,16 +73,14 @@ ML-parkinson/
 │       ├── final_config_v03.json           final model, threshold and test plan
 │       ├── automl_v03_oof_predictions.csv  out-of-fold probabilities (ids, labels, probabilities only)
 │       ├── test_results.json               final evaluation: metrics and 95% intervals
-│       └── final_config.json, week3_oof_predictions.csv, automl_v02_oof_predictions.csv   week 3 history
+│       └── archive_week3/                  week 3 history files
 ├── notebooks/
 │   ├── data_cleaning.ipynb                 cleaning, graphs, feature analysis, outliers
 │   ├── baseline.ipynb                      split, metrics, baseline models
-│   ├── automl_v01.ipynb                    week 3 history
-│   ├── feature_reduction.ipynb             week 3 history
-│   ├── automl_v02.ipynb                    week 3 history
 │   ├── automl_v03.ipynb                    course models, nested CV, experiments, final model and test plan
 │   ├── statistical_checks.ipynb            audit checks on the training people (no test data)
-│   └── final_evaluation.ipynb              single evaluation on the 51 test people
+│   ├── final_evaluation.ipynb              single evaluation on the 51 test people
+│   └── archive_week3/                      week 3 history (automl_v01, feature_reduction, automl_v02)
 ├── report/                                 final report
 └── ai_governance/
     ├── CONTRIBUTIONS.md
@@ -96,15 +94,12 @@ ML-parkinson/
 pip install -r requirements.txt
 jupyter notebook notebooks/data_cleaning.ipynb
 jupyter notebook notebooks/baseline.ipynb
-jupyter notebook notebooks/automl_v01.ipynb        # week 3 history
-jupyter notebook notebooks/feature_reduction.ipynb # week 3 history
-jupyter notebook notebooks/automl_v02.ipynb        # week 3 history
 jupyter notebook notebooks/automl_v03.ipynb
 jupyter notebook notebooks/final_evaluation.ipynb
 jupyter notebook notebooks/statistical_checks.ipynb
 ```
 
-Keep `N_JOBS=1` (default): `N_JOBS` > 1 does not work with our Python installation. Times on our computer: `automl_v01` about 49 minutes, `automl_v02` 12.7 minutes, `automl_v03` about 25 minutes, `final_evaluation` about 1.5 minutes, `statistical_checks` about 1 minute.
+Keep `N_JOBS=1` (default): `N_JOBS` > 1 does not work with our Python installation. Times on our computer: `automl_v03` about 25 minutes, `final_evaluation` about 1.5 minutes, `statistical_checks` about 1 minute.
 
 `final_evaluation.ipynb` first checks in git that the test plan was committed before the test (commit 5767645). Without the git history or offline, it says so and continues. It was re-run on 10 December after this change: all results are identical except the runtime.
 

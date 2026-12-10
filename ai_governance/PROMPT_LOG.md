@@ -48,7 +48,7 @@ Then, after pasting the teacher's three rules:
 
 The teacher's three rules, as written in our week 3 log: (1) never paste raw data rows into an external AI tool, only schema and summary statistics; (2) no silent data leakage, no ignored class imbalance, no raw accuracy as the only metric; (3) no invented medical thresholds, no blind `dropna()`, every preprocessing decision justified.
 
-**AI output:** `notebooks/automl_v01.ipynb` (correlation filter inside the pipeline, filter, wrapper and embedded selection, nested search by person, ensemble, calibration, error analysis), then `notebooks/feature_reduction.ipynb` and `notebooks/automl_v02.ipynb`.
+**AI output:** `notebooks/archive_week3/automl_v01.ipynb` (correlation filter inside the pipeline, filter, wrapper and embedded selection, nested search by person, ensemble, calibration, error analysis), then `notebooks/archive_week3/feature_reduction.ipynb` and `notebooks/archive_week3/automl_v02.ipynb`.
 
 **What we checked and corrected:** the notebooks were run from top to bottom (twice for v0.1, with identical tables), an `assert` checks that no test person is used, and the numbers in the text come from the outputs. A deprecated scikit-learn syntax was replaced (AI_AUDIT, error 7). The limits of v0.2 led to v0.3: methods outside the course (`HistGradientBoostingClassifier`, `CalibratedClassifierCV`, bootstrap and non-inferiority tests, custom transformer, hand-made stacking), a selection rule changed after the results, and an MLP that stopped at `max_iter` in 6 of 10 outer folds.
 

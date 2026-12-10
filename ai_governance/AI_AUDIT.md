@@ -95,7 +95,7 @@ Related check: the 35 near-constant columns removed in `data_cleaning.ipynb` are
 
 ## Error 7 – Deprecated scikit-learn parameter
 
-**Where:** L1 feature selection in `automl_v01.ipynb` (week 3).
+**Where:** L1 feature selection in `archive_week3/automl_v01.ipynb` (week 3).
 
 **Problem:** The AI wrote `LogisticRegression(penalty="l1", ...)`. In scikit-learn 1.9.1 (our version), `penalty` is deprecated since 1.8 and will be removed in 1.10.
 

@@ -5,7 +5,7 @@ We worked on a machine learning project to detect Parkinson's disease from voice
 | Part | Owner | Main files |
 |------|-------|------------|
 | 1. Data cleaning, baseline and initial experiments (weeks 1 and 2) | Maxence Périnel | `notebooks/data_cleaning.ipynb`, `notebooks/baseline.ipynb`, `data/processed/pd_speech_clean.csv`, `data/processed/pd_speech_reduced.csv`, `data/processed/split_person_ids.csv` |
-| 2. AutoML v0.1 and v0.2, feature selection and model comparison (week 3) | Maxence Périnel | `notebooks/automl_v01.ipynb`, `notebooks/feature_reduction.ipynb`, `notebooks/automl_v02.ipynb`, `data/processed/final_config.json`, `data/processed/week3_oof_predictions.csv`, `data/processed/automl_v02_oof_predictions.csv` |
+| 2. AutoML v0.1 and v0.2, feature selection and model comparison (week 3) | Maxence Périnel | `notebooks/archive_week3/automl_v01.ipynb`, `notebooks/archive_week3/feature_reduction.ipynb`, `notebooks/archive_week3/automl_v02.ipynb`, `data/processed/archive_week3/final_config.json`, `data/processed/archive_week3/week3_oof_predictions.csv`, `data/processed/archive_week3/automl_v02_oof_predictions.csv` |
 | 3. AutoML v0.3, course methods, final model selection and test plan (week 4) | Octave Goudon | `notebooks/automl_v03.ipynb`, `data/processed/final_config_v03.json`, `data/processed/automl_v03_oof_predictions.csv` |
 | 4. Final evaluation, statistical analysis and reproducibility (week 4) | Maxence Périnel | `notebooks/final_evaluation.ipynb`, `data/processed/test_results.json`, `requirements.txt`, `README.md` |
 
