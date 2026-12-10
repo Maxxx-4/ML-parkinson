@@ -1,16 +1,118 @@
 # AI_AUDIT
 
-DRAFT written with the AI from our own logs (`PROMPT_LOG.md`). Each member must check these entries, rewrite them in their own words and add at least one entry of their own (rule: at least 4 flaws caught in total, at least 1 per student).
+This file lists the mistakes we found in the outputs of Claude and Claude Code, what we changed and how we checked it. No correction was made using the test results. At the end, we list limitations that are not AI mistakes but that we could not fix.
 
-| # | Where | What the AI did wrong | Root cause | How we caught it | Fix and verification |
-|---|-------|-----------------------|------------|------------------|----------------------|
-| 1 | Week 2 `data_cleaning.ipynb` and `baseline.ipynb` | The correlation filter (|r| > 0.99) was first computed on all people, then on all training people, but still before the cross-validation folds were made (threshold experiment of the baseline notebook). Each validation fold therefore had a small influence on which columns were kept. | A filter that does not use the labels looks harmless, but it is still fitted on data that the validation fold should not see. | The AI pointed it out itself while writing the feature analysis (PROMPT_LOG #3); we then looked for every place where a step is fitted outside the pipeline. | Week 3: `CorrFilter` class inside the pipeline, fitted on the training part of each fold. Measured effect: 0.753 ± 0.071 balanced accuracy with the filter inside the CV, against 0.751 ± 0.068 for the baseline (no clear change, so the week 2 conclusion stands, but the leakage is removed). |
-| 2 | Week 2 explanation cells of both notebooks | Claims that the outputs did not prove: "the logistic regression is the best model" (gaps of 0.05 to 0.06 with the tree and the k-NN, smaller than the standard deviation of about 0.07), "removing near-copies costs nothing", and others listed in PROMPT_LOG #5. | The AI wrote fluent conclusions without comparing the gaps with the standard deviations. | Cell-by-cell check of every number and every claim against the outputs (PROMPT_LOG #5). | Texts rewritten ("we see no clear difference"); rule kept in week 3: no "better" when the gap is smaller than the standard deviation. |
-| 3 | Week 2 first draft of `data_cleaning.ipynb` | A wrong claim about two jitter features, graphs squashed by outliers, and a sentence on the 3 recordings that was too strong (PROMPT_LOG #2). | Draft written from general knowledge of the dataset, not from the outputs. | We read each graph and each sentence against the data. | The AI corrected its drafts; `assert` checks at the end of the notebook. TO COMPLETE by the member who reviewed it: which sentence, which graph, which fix. |
-| 4 | Week 3 drafted code for the L1 feature selection | `LogisticRegression(penalty="l1", ...)`, an old scikit-learn syntax. In the pinned version (1.9.1) `penalty` is deprecated (removal in 1.10). | The AI wrote the code from an older version of the library. | A test run with warnings turned into errors, before the code was put in the notebook. | Replaced by `LogisticRegression(l1_ratio=1, solver="saga", ...)` and run in the notebook. |
+## Error 1 – Correlation filter before cross-validation
 
-## Open points (not fixed yet, listed in the notebook, step 8)
+**Where:** `notebooks/data_cleaning.ipynb` (step 9) and `notebooks/baseline.ipynb` (section 8).
 
-- `SVC(probability=True)` uses an internal 5-fold that is not grouped by person for its probabilities (the evaluation folds are grouped). Option deprecated in scikit-learn 1.9.
-- The "best model" of week 3 is chosen on the same out-of-fold predictions that are reported (slightly optimistic): the final choice must be fixed before the test people are used.
-- The errors depend strongly on the gender code (healthy people with code 1 are flagged much more often); the cause is not tested.
+**Problem:** In an early version of the project, the correlation filter (|r| > 0.99) was applied before cross-validation, first on all 252 people, then on all 201 training people.
+
+**Why it was wrong:** The filter used information from patients who would later be part of the validation folds. Even if the target was not used, this was not a correct evaluation protocol.
+
+**Correction:** We moved the feature selection step inside the training pipeline so that it was fitted separately in each fold. In AutoML v0.3 the selection (`SelectKBest`) is a step of the `Pipeline`.
+
+**Verification:** We compared the results before and after the correction. The balanced accuracy remained close (0.753 ± 0.071 with the filter inside the cross-validation, 0.751 ± 0.068 before), but the new protocol was more reliable.
+
+**Found by:** the AI, while writing the feature analysis. **Checked by:** Maxence Périnel.
+
+Related check: the 35 near-constant columns removed in `data_cleaning.ipynb` are the same when the rule (std < 1e-12) is applied to all people, to the training people only, or to each of the 60 training parts of the v0.3 folds (removed columns: std ≤ 2.4e-18; kept columns: std ≥ 3.0e-6). This suggests that the numerical effect of the initial filtering is negligible, but it does not prove on its own that the filtering was independent of the data.
+
+## Error 2 – Conclusions that were too strong
+
+**Where:** markdown of `baseline.ipynb` and `data_cleaning.ipynb` (week 2); README and conclusion of `final_evaluation.ipynb` (week 4).
+
+**Problem:** Some explanations generated by the AI claimed that one model was better than another ("the logistic regression is the best model"), or that reducing the number of features from 718 to 50 did not affect performance ("50 features do as well as 718").
+
+**Why it was wrong:** Small differences between average CV scores do not prove that one model is better, and they do not prove that the models are equivalent.
+
+**Correction:** We changed the explanations to say that our experiments did not show a clear improvement from the more complex models. The week 2 texts were rewritten. The same wording in `README.md` and in the conclusion of `final_evaluation.ipynb` still has to be corrected.
+
+**Verification:** A paired bootstrap comparison was performed using the out-of-fold predictions of the training patients. The difference in per-person ROC AUC between the final model (50 features) and the baseline (718 features) is −0.009, 95% confidence interval [−0.059, +0.037]. The interval includes zero, so we could not establish a clear difference. It is also too wide to claim that the two models are equivalent.
+
+**Checked by:** Maxence Périnel.
+
+## Error 3 – Cross-validation repetitions depending on runtime
+
+**Related module:** AutoML v0.3, Octave Goudon.
+
+**Where:** `notebooks/automl_v03.ipynb`, section 4.
+
+**Problem:** The AI initially proposed choosing between two and three cross-validation repetitions depending on the estimated execution time.
+
+**Why it was wrong:** The evaluation protocol could change between two executions of the same notebook. This happened: the estimate was above 20 minutes in our first run and below in the second. This made the experiments less reproducible.
+
+**Correction:** The number of repetitions was fixed to three, using the same predefined seeds (`OUTER_SEEDS = (0, 1, 2)`). The runtime estimate was kept only as information.
+
+**Verification:** The final configuration uses three repetitions and five outer folds, giving 15 outer folds in total. `final_evaluation.ipynb` reproduces the same hyperparameters (C = 0.01, k = 50, inner ROC AUC 0.821).
+
+**Checked by:** Octave Goudon.
+
+## Error 4 – Different scoring levels during model selection (not corrected)
+
+**Where:** `GridSearchCV(scoring="roc_auc")` in `automl_v03.ipynb` and `final_evaluation.ipynb`.
+
+**Problem:** The grid search selected the hyperparameters using ROC AUC calculated per recording, while the final results were reported per patient.
+
+**Why it was a problem:** A patient can have several recordings, and the best hyperparameters at recording level are not necessarily the best ones at patient level.
+
+**Verification:** We compared both approaches using only the training patients (same inner folds). The selected value of C was different, although the performance difference was small:
+
+- per-recording selection: C = 0.01, k = 50 (inner ROC AUC 0.821);
+- per-patient selection: C = 0.1, k = 50 (per-patient inner ROC AUC 0.838, against 0.831 for C = 0.01).
+
+**Decision:** We kept the original final model because the test had already been evaluated. We documented this limitation instead of changing the model after seeing the test results.
+
+**Checked by:** Maxence Périnel.
+
+## Error 5 – Raw data displayed in notebook outputs
+
+**Where:** the duplicate check of `data_cleaning.ipynb` and a `.head()` in `baseline.ipynb`.
+
+**Problem:** Some notebook cells displayed raw data rows, and these outputs were also read in the Claude Code terminal.
+
+**Why it was wrong:** The teacher's instructions required us not to display raw data when working with AI.
+
+**Correction:** The raw rows were replaced by summary statistics and counts. We also added this restriction to the following prompts ("never print or display raw rows, in the notebook AND in your terminal").
+
+**Verification:** The notebook outputs were checked again: `data_cleaning.ipynb`, `baseline.ipynb` and `final_evaluation.ipynb` only show shapes, counts and aggregated statistics, with no person id and no raw row.
+
+**Checked by:** Maxence Périnel.
+
+## Error 6 – Final notebook depended on Git and Internet access
+
+**Where:** `notebooks/final_evaluation.ipynb`, cell 3.
+
+**Problem:** The final evaluation notebook initially required access to the Git repository and an Internet connection (`git fetch`, local branch equal to `origin/main`) before running.
+
+**Why it was wrong:** The teacher may execute the project from the submitted ZIP file without the Git history or an Internet connection. The notebook would have stopped before any evaluation.
+
+**Correction:** We made the Git verification optional depending on the execution environment, while keeping the original test plan and model configuration. With Git, the checks are kept (offline, only the comparison with `origin/main` is skipped). Without the `.git` folder, the notebook says that the historical check is skipped and continues.
+
+**Verification:** The notebook was tested with Git online, Git offline and without the `.git` folder. The final results in `test_results.json` were identical, except for the execution time (`runtime_minutes`).
+
+**Found by:** the AI during the final audit. **Checked by:** Maxence Périnel.
+
+## Error 7 – Deprecated scikit-learn parameter
+
+**Where:** L1 feature selection in `automl_v01.ipynb` (week 3).
+
+**Problem:** The AI wrote `LogisticRegression(penalty="l1", ...)`. In scikit-learn 1.9.1 (our version), `penalty` is deprecated since 1.8 and will be removed in 1.10.
+
+**Correction and verification:** Replaced by `LogisticRegression(l1_ratio=1, solver="saga", ...)`, then tested with warnings turned into errors before the code was added to the notebook.
+
+**Checked by:** Maxence Périnel.
+
+## Small fixes
+
+- PCA without `random_state` (the automatic solver can be randomised): seed added in v0.3.
+- Mean ± std bands of the ROC and PR curves going above 1: clipped to [0, 1].
+
+## Other limitations (not AI errors, not corrected)
+
+- Internal SVM probability calibration (`SVC(probability=True)`) does not explicitly use patient groups. This affects the SVM, soft voting and stacking probabilities, not the final logistic regression.
+- The decision threshold was estimated using out-of-fold predictions from different fitted models (C = 0.01 and k = 50 were chosen in 10 of the 15 outer folds), each trained on 4/5 of the training people, while the final model is trained on all 201.
+- The small number of patients limits the precision of the results: the test set has 13 healthy people, so one person changes the specificity by 0.077.
+- The difference in specificity between gender groups needs further investigation (cross-validation: 0.806 for code 0 vs 0.450 for code 1; test: 8 of 10 vs 0 of 3). The `gender` column is never selected by the model, but 18 of the 50 selected features are strongly linked to gender.
+- The final model was not evaluated on an external dataset (one hospital, one sustained vowel).
+- Similar performance does not establish statistical equivalence.
