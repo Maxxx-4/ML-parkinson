@@ -1,0 +1,649 @@
+{
+  "created_by": "notebooks/final_evaluation.ipynb",
+  "test_plan_commit": {
+    "hash": "5767645a6c99726a7246d2010a9988765965a5c1",
+    "author": "octv-gde",
+    "date": "Thu Dec 10 14:06:48 2026 +0100"
+  },
+  "reproduction_check": {
+    "best_params": {
+      "model__C": 0.01,
+      "select__k": 50
+    },
+    "inner_cv_auc": 0.821,
+    "passed": true
+  },
+  "test_people": {
+    "people": 51,
+    "recordings": 153,
+    "Parkinson": 38,
+    "healthy": 13
+  },
+  "models": {
+    "Primary: logistic regression": {
+      "pipeline": "StandardScaler -> SelectKBest(f_classif, k=50) -> LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)",
+      "from": "final_config_v03.json",
+      "decision_threshold": 0.379,
+      "also_reported_at": 0.5
+    },
+    "Baseline (week 2)": {
+      "pipeline": "StandardScaler -> LogisticRegression(C=1, class_weight='balanced', max_iter=5000), all 718 features, no search",
+      "decision_threshold": 0.5
+    },
+    "Bagging of trees": {
+      "best_params": {
+        "model__max_samples": 0.5,
+        "model__n_estimators": 100,
+        "select__k": 50
+      },
+      "inner_cv_auc": 0.8253,
+      "decision_threshold": 0.5
+    },
+    "Stacking": {
+      "base_models": {
+        "Logistic regression": {
+          "best_params": {
+            "model__C": 0.01,
+            "select__k": 50
+          },
+          "inner_cv_auc": 0.821
+        },
+        "SVM": {
+          "best_params": {
+            "model__C": 0.1,
+            "model__kernel": "linear",
+            "select__k": 50
+          },
+          "inner_cv_auc": 0.805
+        },
+        "Random forest": {
+          "best_params": {
+            "model__max_depth": 5,
+            "model__min_samples_leaf": 5,
+            "select__k": 50
+          },
+          "inner_cv_auc": 0.8147
+        }
+      },
+      "meta_model": "LogisticRegression(class_weight='balanced', max_iter=5000)",
+      "cv": "StratifiedGroupKFold(5, shuffle=True, random_state=42) splits of the training people, groups = id",
+      "decision_threshold": 0.5
+    },
+    "MLP (outside the course)": {
+      "best_params": {
+        "model__alpha": 0.001,
+        "model__hidden_layer_sizes": [
+          32
+        ],
+        "select__k": 50
+      },
+      "inner_cv_auc": 0.8158,
+      "fits_not_converged": 0,
+      "decision_threshold": 0.5
+    }
+  },
+  "uncertainty": {
+    "recall_and_specificity": "95% Wilson interval, z = 1.96",
+    "roc_auc_and_balanced_accuracy": "95% percentile bootstrap interval, 2000 resamples of the test people with replacement inside each class, random_state=42, percentiles 2.5 and 97.5"
+  },
+  "results": {
+    "Primary: logistic regression, threshold 0.379": {
+      "threshold": 0.379,
+      "ROC AUC": 0.7955,
+      "PR AUC (healthy)": 0.599,
+      "balanced accuracy": 0.7287,
+      "recall": 0.8421,
+      "specificity": 0.6154,
+      "precision": 0.8649,
+      "F1": 0.8533,
+      "confusion_matrix": {
+        "TN": 8,
+        "FP": 5,
+        "FN": 6,
+        "TP": 32
+      },
+      "ROC AUC 95% CI": [
+        0.6538,
+        0.9231
+      ],
+      "balanced accuracy 95% CI": [
+        0.586,
+        0.8704
+      ],
+      "recall 95% CI": [
+        0.6958,
+        0.9256
+      ],
+      "specificity 95% CI": [
+        0.3552,
+        0.8229
+      ]
+    },
+    "Primary: logistic regression, threshold 0.5": {
+      "threshold": 0.5,
+      "ROC AUC": 0.7955,
+      "PR AUC (healthy)": 0.599,
+      "balanced accuracy": 0.6883,
+      "recall": 0.6842,
+      "specificity": 0.6923,
+      "precision": 0.8667,
+      "F1": 0.7647,
+      "confusion_matrix": {
+        "TN": 9,
+        "FP": 4,
+        "FN": 12,
+        "TP": 26
+      },
+      "ROC AUC 95% CI": [
+        0.6538,
+        0.9231
+      ],
+      "balanced accuracy 95% CI": [
+        0.5344,
+        0.829
+      ],
+      "recall 95% CI": [
+        0.5254,
+        0.8092
+      ],
+      "specificity 95% CI": [
+        0.4237,
+        0.8732
+      ]
+    },
+    "Baseline (week 2)": {
+      "threshold": 0.5,
+      "ROC AUC": 0.8158,
+      "PR AUC (healthy)": 0.6443,
+      "balanced accuracy": 0.6781,
+      "recall": 0.8947,
+      "specificity": 0.4615,
+      "precision": 0.8293,
+      "F1": 0.8608,
+      "confusion_matrix": {
+        "TN": 6,
+        "FP": 7,
+        "FN": 4,
+        "TP": 34
+      },
+      "ROC AUC 95% CI": [
+        0.6781,
+        0.9332
+      ],
+      "balanced accuracy 95% CI": [
+        0.5374,
+        0.8198
+      ],
+      "recall 95% CI": [
+        0.7587,
+        0.9583
+      ],
+      "specificity 95% CI": [
+        0.2321,
+        0.7086
+      ]
+    },
+    "Bagging of trees": {
+      "threshold": 0.5,
+      "ROC AUC": 0.8057,
+      "PR AUC (healthy)": 0.6221,
+      "balanced accuracy": 0.6275,
+      "recall": 0.9474,
+      "specificity": 0.3077,
+      "precision": 0.8,
+      "F1": 0.8675,
+      "confusion_matrix": {
+        "TN": 4,
+        "FP": 9,
+        "FN": 2,
+        "TP": 36
+      },
+      "ROC AUC 95% CI": [
+        0.669,
+        0.9261
+      ],
+      "balanced accuracy 95% CI": [
+        0.5,
+        0.7561
+      ],
+      "recall 95% CI": [
+        0.8271,
+        0.9854
+      ],
+      "specificity 95% CI": [
+        0.1268,
+        0.5763
+      ]
+    },
+    "Stacking": {
+      "threshold": 0.5,
+      "ROC AUC": 0.8138,
+      "PR AUC (healthy)": 0.6295,
+      "balanced accuracy": 0.7146,
+      "recall": 0.7368,
+      "specificity": 0.6923,
+      "precision": 0.875,
+      "F1": 0.8,
+      "confusion_matrix": {
+        "TN": 9,
+        "FP": 4,
+        "FN": 10,
+        "TP": 28
+      },
+      "ROC AUC 95% CI": [
+        0.6761,
+        0.9352
+      ],
+      "balanced accuracy 95% CI": [
+        0.5607,
+        0.8553
+      ],
+      "recall 95% CI": [
+        0.5799,
+        0.8503
+      ],
+      "specificity 95% CI": [
+        0.4237,
+        0.8732
+      ]
+    },
+    "MLP (outside the course)": {
+      "threshold": 0.5,
+      "ROC AUC": 0.8057,
+      "PR AUC (healthy)": 0.6424,
+      "balanced accuracy": 0.7298,
+      "recall": 0.9211,
+      "specificity": 0.5385,
+      "precision": 0.8537,
+      "F1": 0.8861,
+      "confusion_matrix": {
+        "TN": 7,
+        "FP": 6,
+        "FN": 3,
+        "TP": 35
+      },
+      "ROC AUC 95% CI": [
+        0.666,
+        0.9312
+      ],
+      "balanced accuracy 95% CI": [
+        0.5891,
+        0.8715
+      ],
+      "recall 95% CI": [
+        0.792,
+        0.9728
+      ],
+      "specificity 95% CI": [
+        0.2914,
+        0.7679
+      ]
+    }
+  },
+  "test_vs_cv": {
+    "Primary: logistic regression, threshold 0.379": {
+      "ROC AUC": {
+        "test": 0.7955,
+        "cv_mean": 0.8465,
+        "cv_std": 0.0617,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.599,
+        "cv_mean": 0.743,
+        "cv_std": 0.0863,
+        "inside_mean_pm_1std": false
+      },
+      "balanced accuracy": {
+        "test": 0.7287,
+        "cv_mean": 0.7714,
+        "cv_std": 0.0692,
+        "inside_mean_pm_1std": true
+      },
+      "recall": {
+        "test": 0.8421,
+        "cv_mean": 0.8889,
+        "cv_std": 0.0709,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.6154,
+        "cv_mean": 0.6539,
+        "cv_std": 0.1155,
+        "inside_mean_pm_1std": true
+      },
+      "precision": {
+        "test": 0.8649,
+        "cv_mean": 0.8835,
+        "cv_std": 0.037,
+        "inside_mean_pm_1std": true
+      },
+      "F1": {
+        "test": 0.8533,
+        "cv_mean": 0.885,
+        "cv_std": 0.0447,
+        "inside_mean_pm_1std": true
+      }
+    },
+    "Primary: logistic regression, threshold 0.5": {
+      "ROC AUC": {
+        "test": 0.7955,
+        "cv_mean": 0.8465,
+        "cv_std": 0.0617,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.599,
+        "cv_mean": 0.743,
+        "cv_std": 0.0863,
+        "inside_mean_pm_1std": false
+      },
+      "balanced accuracy": {
+        "test": 0.6883,
+        "cv_mean": 0.7513,
+        "cv_std": 0.048,
+        "inside_mean_pm_1std": false
+      },
+      "recall": {
+        "test": 0.6842,
+        "cv_mean": 0.7644,
+        "cv_std": 0.0921,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.6923,
+        "cv_mean": 0.7382,
+        "cv_std": 0.1035,
+        "inside_mean_pm_1std": true
+      },
+      "precision": {
+        "test": 0.8667,
+        "cv_mean": 0.8977,
+        "cv_std": 0.0317,
+        "inside_mean_pm_1std": true
+      },
+      "F1": {
+        "test": 0.7647,
+        "cv_mean": 0.8224,
+        "cv_std": 0.0511,
+        "inside_mean_pm_1std": false
+      }
+    },
+    "Baseline (week 2)": {
+      "ROC AUC": {
+        "test": 0.8158,
+        "cv_mean": 0.8448,
+        "cv_std": 0.0548,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.6443,
+        "cv_mean": 0.7369,
+        "cv_std": 0.1142,
+        "inside_mean_pm_1std": true
+      },
+      "balanced accuracy": {
+        "test": 0.6781,
+        "cv_mean": 0.7728,
+        "cv_std": 0.0768,
+        "inside_mean_pm_1std": false
+      },
+      "recall": {
+        "test": 0.8947,
+        "cv_mean": 0.8911,
+        "cv_std": 0.0623,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.4615,
+        "cv_mean": 0.6545,
+        "cv_std": 0.1347,
+        "inside_mean_pm_1std": false
+      },
+      "precision": {
+        "test": 0.8293,
+        "cv_mean": 0.8845,
+        "cv_std": 0.043,
+        "inside_mean_pm_1std": false
+      },
+      "F1": {
+        "test": 0.8608,
+        "cv_mean": 0.8866,
+        "cv_std": 0.0419,
+        "inside_mean_pm_1std": true
+      }
+    },
+    "Bagging of trees": {
+      "ROC AUC": {
+        "test": 0.8057,
+        "cv_mean": 0.8484,
+        "cv_std": 0.0509,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.6221,
+        "cv_mean": 0.7362,
+        "cv_std": 0.0708,
+        "inside_mean_pm_1std": false
+      },
+      "balanced accuracy": {
+        "test": 0.6275,
+        "cv_mean": 0.7359,
+        "cv_std": 0.0582,
+        "inside_mean_pm_1std": false
+      },
+      "recall": {
+        "test": 0.9474,
+        "cv_mean": 0.9378,
+        "cv_std": 0.0375,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.3077,
+        "cv_mean": 0.5339,
+        "cv_std": 0.1278,
+        "inside_mean_pm_1std": false
+      },
+      "precision": {
+        "test": 0.8,
+        "cv_mean": 0.8572,
+        "cv_std": 0.0293,
+        "inside_mean_pm_1std": false
+      },
+      "F1": {
+        "test": 0.8675,
+        "cv_mean": 0.895,
+        "cv_std": 0.0207,
+        "inside_mean_pm_1std": false
+      }
+    },
+    "Stacking": {
+      "ROC AUC": {
+        "test": 0.8138,
+        "cv_mean": 0.8454,
+        "cv_std": 0.0537,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.6295,
+        "cv_mean": 0.7324,
+        "cv_std": 0.0797,
+        "inside_mean_pm_1std": false
+      },
+      "balanced accuracy": {
+        "test": 0.7146,
+        "cv_mean": 0.7594,
+        "cv_std": 0.0607,
+        "inside_mean_pm_1std": true
+      },
+      "recall": {
+        "test": 0.7368,
+        "cv_mean": 0.7733,
+        "cv_std": 0.104,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.6923,
+        "cv_mean": 0.7455,
+        "cv_std": 0.1158,
+        "inside_mean_pm_1std": true
+      },
+      "precision": {
+        "test": 0.875,
+        "cv_mean": 0.9013,
+        "cv_std": 0.037,
+        "inside_mean_pm_1std": true
+      },
+      "F1": {
+        "test": 0.8,
+        "cv_mean": 0.8283,
+        "cv_std": 0.0603,
+        "inside_mean_pm_1std": true
+      }
+    },
+    "MLP (outside the course)": {
+      "ROC AUC": {
+        "test": 0.8057,
+        "cv_mean": 0.8397,
+        "cv_std": 0.0628,
+        "inside_mean_pm_1std": true
+      },
+      "PR AUC (healthy)": {
+        "test": 0.6424,
+        "cv_mean": 0.7175,
+        "cv_std": 0.1182,
+        "inside_mean_pm_1std": true
+      },
+      "balanced accuracy": {
+        "test": 0.7298,
+        "cv_mean": 0.737,
+        "cv_std": 0.0707,
+        "inside_mean_pm_1std": true
+      },
+      "recall": {
+        "test": 0.9211,
+        "cv_mean": 0.92,
+        "cv_std": 0.0676,
+        "inside_mean_pm_1std": true
+      },
+      "specificity": {
+        "test": 0.5385,
+        "cv_mean": 0.5539,
+        "cv_std": 0.1532,
+        "inside_mean_pm_1std": true
+      },
+      "precision": {
+        "test": 0.8537,
+        "cv_mean": 0.8609,
+        "cv_std": 0.0387,
+        "inside_mean_pm_1std": true
+      },
+      "F1": {
+        "test": 0.8861,
+        "cv_mean": 0.8877,
+        "cv_std": 0.0359,
+        "inside_mean_pm_1std": true
+      }
+    }
+  },
+  "error_analysis_primary_at_threshold": {
+    "missed patients (false negatives)": {
+      "people": 6,
+      "out of": 38,
+      "min probability": 0.1028,
+      "median probability": 0.3039,
+      "max probability": 0.3757,
+      "also wrong for the baseline (0.5)": 4
+    },
+    "healthy people wrongly flagged (false positives)": {
+      "people": 5,
+      "out of": 13,
+      "min probability": 0.4416,
+      "median probability": 0.6509,
+      "max probability": 0.8919,
+      "also wrong for the baseline (0.5)": 5
+    }
+  },
+  "gender_check_primary_at_threshold": {
+    "gender code 0": {
+      "Parkinson people": 21,
+      "healthy people": 10,
+      "recall": 0.8571,
+      "recall CI": [
+        0.6536,
+        0.9502
+      ],
+      "specificity": 0.8,
+      "specificity CI": [
+        0.4902,
+        0.9433
+      ],
+      "CV recall": 0.85,
+      "CV specificity": 0.8065,
+      "CV Parkinson people": 60,
+      "CV healthy people": 31
+    },
+    "gender code 1": {
+      "Parkinson people": 17,
+      "healthy people": 3,
+      "recall": 0.8235,
+      "recall CI": [
+        0.5897,
+        0.9381
+      ],
+      "specificity": 0.0,
+      "specificity CI": [
+        0.0,
+        0.5615
+      ],
+      "CV recall": 0.9333,
+      "CV specificity": 0.45,
+      "CV Parkinson people": 90,
+      "CV healthy people": 20
+    }
+  },
+  "paper_comparison": {
+    "Primary: logistic regression, threshold 0.379": {
+      "validation": "51 locked test people (fit on 201 people)",
+      "accuracy": 0.7843,
+      "F1": 0.8533,
+      "MCC": 0.4468
+    },
+    "Primary: logistic regression, threshold 0.5": {
+      "validation": "51 locked test people (fit on 201 people)",
+      "accuracy": 0.6863,
+      "F1": 0.7647,
+      "MCC": 0.3334
+    },
+    "Baseline (week 2)": {
+      "validation": "51 locked test people (fit on 201 people)",
+      "accuracy": 0.7843,
+      "F1": 0.8608,
+      "MCC": 0.3911
+    },
+    "Sakar et al.: SVM (RBF), MFCC only": {
+      "validation": "leave-one-subject-out (252 people)",
+      "accuracy": 0.84,
+      "F1": 0.83,
+      "MCC": 0.54
+    },
+    "Sakar et al.: MLP, TQWT only": {
+      "validation": "leave-one-subject-out (252 people)",
+      "accuracy": 0.85,
+      "F1": 0.84,
+      "MCC": 0.57
+    },
+    "Sakar et al.: SVM (RBF), top-50 features chosen by mRMR": {
+      "validation": "leave-one-subject-out (252 people)",
+      "accuracy": 0.86,
+      "F1": 0.84,
+      "MCC": 0.59
+    }
+  },
+  "versions": {
+    "python_version": "3.13.14",
+    "scikit-learn": "1.9.1",
+    "imbalanced-learn": "0.14.2"
+  },
+  "runtime_minutes": 1.2782
+}
