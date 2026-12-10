@@ -5,3 +5,4 @@ seaborn==0.13.2
 jupyter==1.1.1
 scikit-learn==1.9.1
 scipy==1.18.1
+imbalanced-learn==0.14.2

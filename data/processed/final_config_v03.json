@@ -1,0 +1,144 @@
+{
+  "created_by": "notebooks/automl_v03.ipynb",
+  "final_model": "Logistic regression",
+  "model": {
+    "pipeline": [
+      "scale: StandardScaler()",
+      "select: SelectKBest(k=50)",
+      "model: LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)"
+    ],
+    "hyperparameters": {
+      "model__C": 0.01,
+      "select__k": 50
+    },
+    "feature_selection": "SelectKBest with the ANOVA F-test (f_classif), fitted on the training part only",
+    "k_selected_features": 50,
+    "inner_cv_auc": 0.821
+  },
+  "decision_threshold": 0.379,
+  "threshold_rule": "highest threshold on the out-of-fold per-person probability (mean of the recordings, then of the repetitions) with a recall >= 0.9, rounded down to 3 decimals",
+  "oof_per_person_at_threshold": {
+    "recall": 0.9,
+    "specificity": 0.667,
+    "precision": 0.888,
+    "balanced accuracy": 0.783,
+    "F1": 0.894
+  },
+  "threshold_stability_per_repetition": {
+    "repetition 0": {
+      "recall": 0.907,
+      "specificity": 0.667
+    },
+    "repetition 1": {
+      "recall": 0.867,
+      "specificity": 0.647
+    },
+    "repetition 2": {
+      "recall": 0.893,
+      "specificity": 0.647
+    }
+  },
+  "cv_scores_per_person_threshold_0.5": {
+    "ROC AUC": "0.846 ± 0.062",
+    "PR AUC (Parkinson)": "0.939 ± 0.028",
+    "PR AUC (healthy)": "0.743 ± 0.086",
+    "balanced accuracy": "0.751 ± 0.048",
+    "recall": "0.764 ± 0.092",
+    "specificity": "0.738 ± 0.104",
+    "precision": "0.898 ± 0.032",
+    "F1": "0.822 ± 0.051"
+  },
+  "selection_rule": "highest mean per-person ROC AUC; every model within one fold std of the top model's mean is tied; the simplest tied model in the fixed order is chosen; MLP, dummy and week 2 baseline not eligible",
+  "simplicity_order": [
+    "Logistic regression",
+    "Naive Bayes",
+    "k-NN",
+    "Decision tree",
+    "SVM",
+    "Bagging of trees",
+    "Random forest",
+    "Gradient boosting",
+    "Bagging of SVM",
+    "Soft voting",
+    "Stacking"
+  ],
+  "top_model": "Bagging of trees",
+  "top_model_auc": "0.848 ± 0.051",
+  "tied_models": [
+    "Logistic regression",
+    "k-NN",
+    "Decision tree",
+    "SVM",
+    "Bagging of trees",
+    "Random forest",
+    "Gradient boosting",
+    "Bagging of SVM",
+    "Soft voting",
+    "Stacking"
+  ],
+  "cv": "nested: outer StratifiedGroupKFold(5, shuffle=True) x 3 repetitions (random_state [0, 1, 2]), inner StratifiedGroupKFold(3, shuffle=True, random_state=42), scoring roc_auc",
+  "data": {
+    "training_people": 201,
+    "training_recordings": 602,
+    "features": 718,
+    "test_people_used": false
+  },
+  "oof_predictions_file": "data/processed/automl_v03_oof_predictions.csv",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "imbalanced-learn": "0.14.2",
+    "python_version": "3.13.14"
+  },
+  "test_plan": {
+    "status": "fixed before any use of the 51 test people; committed to git before the test evaluation is run",
+    "use_of_test_set": "used once; no model, threshold or rule is changed after seeing the test results",
+    "primary_model": {
+      "role": "the only official result",
+      "pipeline": "StandardScaler -> SelectKBest(f_classif, k=50) -> LogisticRegression(C=0.01, class_weight='balanced', max_iter=5000)",
+      "fit": "once on the 201 training people",
+      "decision_threshold": 0.379,
+      "also_reported_at_threshold": 0.5
+    },
+    "secondary_models": {
+      "role": "comparison only, whatever their test scores",
+      "models": [
+        {
+          "name": "Baseline (week 2)",
+          "why": "reference",
+          "pipeline": "StandardScaler -> LogisticRegression(C=1, class_weight='balanced', max_iter=5000), all 718 features, no tuning"
+        },
+        {
+          "name": "Bagging of trees",
+          "why": "highest cross-validated ROC AUC (0.848 ± 0.051)"
+        },
+        {
+          "name": "Stacking",
+          "why": "highest cross-validated specificity (0.745 ± 0.116)"
+        },
+        {
+          "name": "MLP (outside the course)",
+          "why": "model outside the course, step 3.8 of our guidelines"
+        }
+      ],
+      "hyperparameters": "except for the baseline: one GridSearchCV on the 201 training people with the same grid and the same grouped inner CV as in automl_v03.ipynb (StratifiedGroupKFold(3, shuffle=True, random_state=42), scoring roc_auc); for the stacking, one search for each of its three base models",
+      "decision_threshold": 0.5
+    },
+    "metrics_per_person": {
+      "aggregation": "mean probability of the person's recordings",
+      "metrics": [
+        "ROC AUC",
+        "PR AUC (healthy)",
+        "balanced accuracy",
+        "recall",
+        "specificity",
+        "precision",
+        "F1",
+        "confusion matrix"
+      ]
+    },
+    "uncertainty": {
+      "recall_and_specificity": "95% Wilson interval",
+      "roc_auc_and_balanced_accuracy": "95% percentile bootstrap interval, 2000 resamples of the test people, stratified by class, random_state=42"
+    }
+  }
+}
