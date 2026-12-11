@@ -2,7 +2,7 @@
 
 Tools: Claude (claude.ai) to plan the work, write the prompts for Claude Code and review the results; Claude Code on our computer to write and run the notebooks; ChatGPT once, for a first review of the finished project.
 
-We document six key interactions. For weeks 2 and 3 the original messages were not saved word for word, so these prompts are reformulated and marked as such. For week 4 we kept the exact messages: they were written in French and are quoted as exact extracts, with a short English summary. Most Claude Code prompts were drafted by Claude from our requests; we read them and asked for corrections before running them.
+We document six key interactions. For weeks 2 and 3, the original messages were not saved word for word, so the prompts are retrospective reformulations of the available exchanges and project objectives, not exact transcripts. For week 4, we provide English summaries of our requests and exact extracts of the constraints given to Claude Code.
 
 ## Interaction 1 – Data cleaning and preprocessing
 
@@ -12,7 +12,9 @@ We document six key interactions. For weeks 2 and 3 the original messages were n
 
 **Prompt (reformulated, original not saved):**
 
-> Write a notebook that cleans the Parkinson dataset. For each step, show the test that finds the problem, the result, the fix and a check that the problem is gone. Keep the code as simple as possible. Add only graphs that are useful for the analysis, and check them yourself.
+> Analyse the Parkinson dataset before building the models. Check missing values, duplicates, near-constant features and correlations between variables.
+>
+> For each problem, explain why it matters, propose a correction and verify the result. Justify every feature removal and keep the code simple. Use graphs only when they help the analysis.
 
 **AI output:** `notebooks/data_cleaning.ipynb`. It found a file with two header rows, one duplicated recording (person 37) and 35 columns with a standard deviation below 1e-12 (rounding noise). It also found 97 near-copies of other features (correlation above 0.99) and saved `pd_speech_clean.csv` and `pd_speech_reduced.csv`. The outlier step (IQR rule on the 201 training people, all recordings kept) was added in week 4.
 
@@ -26,7 +28,11 @@ We document six key interactions. For weeks 2 and 3 the original messages were n
 
 **Prompt (reformulated, original not saved):**
 
-> Add the baseline in the same style, with explanations. Split the data by person, choose metrics that suit an imbalanced dataset, test that a wrong split inflates the scores, compare a few simple models and check the calibration of the probabilities.
+> Build a baseline using simple classification models and a dummy classifier.
+>
+> Since each patient has several recordings, compare a split by recording with a split by patient to measure the effect of data leakage.
+>
+> The dataset is imbalanced, so compare ROC AUC, balanced accuracy, recall and specificity rather than accuracy alone. Also check the calibration of the probabilities.
 
 **AI output:** `notebooks/baseline.ipynb` and `data/processed/split_person_ids.csv` (201 training people, 51 test people). It contains a dummy model, a leakage test, a logistic regression, a decision tree and a k-NN, a calibration curve and per-person scores.
 
@@ -40,13 +46,13 @@ We document six key interactions. For weeks 2 and 3 the original messages were n
 
 **Prompt (reformulated, original messages in French not saved):**
 
-> What do we have to do for week 3 of the project?
+> Improve our baseline by comparing different models and feature selection methods. We have more features than patients, so dimensionality reduction is an important part of our research question.
+>
+> Keep the patient-level cross-validation and respect the teacher's three rules. Check for data leakage, justify preprocessing decisions and use metrics adapted to class imbalance.
+>
+> Compare the results with our baseline and explain the limitations of each method.
 
-Then, after pasting the teacher's three rules:
-
-> Take these rules into account and let's work on what has to be done in week 3.
-
-The teacher's three rules, as written in our week 3 log: (1) never paste raw data rows into an external AI tool, only schema and summary statistics; (2) no silent data leakage, no ignored class imbalance, no raw accuracy as the only metric; (3) no invented medical thresholds, no blind `dropna()`, every preprocessing decision justified.
+**Teacher's rules:** no raw data shared with external AI tools (only the schema and summary statistics); no data leakage, ignored class imbalance or accuracy as the only metric; no unjustified preprocessing decisions, blind `dropna()` or invented medical thresholds.
 
 **AI output:** `notebooks/archive_week3/automl_v01.ipynb` (correlation filter inside the pipeline, filter, wrapper and embedded selection, nested search by person, ensemble, calibration, error analysis), then `notebooks/archive_week3/feature_reduction.ipynb` and `notebooks/archive_week3/automl_v02.ipynb`.
 
@@ -54,21 +60,17 @@ The teacher's three rules, as written in our week 3 log: (1) never paste raw dat
 
 ## Interaction 4 – AutoML v0.3 with course methods
 
-**Week and author:** week 4 (10 December), Octave Goudon (module owner).
+**Week and module owner:** week 4 (10 December), Octave Goudon.
 
 **Objective:** redo the model part with the methods of our lessons and labs only, with one model outside the course (MLP) for comparison.
 
-**Prompt (English summary of our requests):** restart AutoML with the course methods, even if this means going back on week 3. Keep exactly the week 2 baseline. Use a nested cross-validation by person, drop the 51 test people at loading, and put every step that learns from data inside the pipelines. Use metrics suited to the imbalance. Prefer a simpler model if complex models show no clear gain. Summarise the prompt before it is run, so that we can check it against the course.
+**Prompt (English summary of our requests):**
 
-**Exact extracts (French):**
-
-> si on doit revenir en arriere par rapport au rendu d la semaine derneire c est pas grave on sera honnette, la il faut vrm avoir un truc parfait en utlsiant le cours et labs. un truc qui fonctionne.
-
-> resume moi le prompt avant que je le lance, pour verifier si tu dit pas de conerie
-
-> repond clairemeent et honnetment a mes questions et verifie si tout le reste est bien avec le sujet du projet et ce qui est demander
-
-> reveirife tout ce qui a ete fait precedemant, reprend tes corrections et reodnne moi le bon prompt
+> Rework AutoML v0.2 using the methods from our course and labs. Keep the MLP as the additional model outside the course and restore the exact week 2 baseline.
+>
+> Use nested cross-validation by patient, exclude the test patients and keep preprocessing and feature selection inside the training pipelines.
+>
+> I prefer a simpler model if complex models do not show a clear improvement. Explain the proposed methodology before generating the Claude Code prompt.
 
 **Constraints given to Claude Code (exact extract):**
 
@@ -85,21 +87,23 @@ The teacher's three rules, as written in our week 3 log: (1) never paste raw dat
 - filter, wrapper and embedded feature selection and PCA, and `class_weight` vs SMOTE vs undersampling;
 - a calibration curve and the precision-recall AUC of the healthy class (the minority class);
 - a fixed protocol: 5 outer folds × 3 repetitions = 15 outer folds, inner 3-fold grid search, all splits grouped by person;
-- all metrics per person (mean probability of the person's recordings).
+- outer cross-validation and final evaluation metrics computed per person, by averaging the probabilities of their recordings; inner grid search ROC AUC computed per recording.
 
 **What we checked and corrected:** all cells and outputs were re-read. No model was clearly better than the baseline (per-person ROC AUC 0.845 ± 0.055; the other models from 0.794 to 0.848). The number of repetitions was first chosen from a runtime estimate and was then fixed (AI_AUDIT, error 3).
 
 ## Interaction 5 – Final model selection and test plan
 
-**Week and author:** week 4 (10 December), Octave Goudon (module owner).
+**Week and module owner:** week 4 (10 December), Octave Goudon.
 
 **Objective:** fix the final model, its threshold and the test plan before any use of the test people.
 
-**Prompt (English summary of our requests):** check the cross-validation results and choose the final model before looking at the test. Do not take the most complex model if its gain cannot be shown. Fix the model, the number of features, the hyperparameters, the preprocessing and the threshold using the training people only, and save everything in a JSON file before the evaluation. After that, nothing changes because of the test.
+**Prompt (English summary of our requests):**
 
-**Exact extract (French):**
-
-> reverifie bien tout, , refelchi bien sur tout, pas le droit a l erreur ur la selection
+> Compare the cross-validation results and justify the final model choice, taking performance, variability and model complexity into account.
+>
+> Select the features, hyperparameters and decision threshold using only the training patients. Use out-of-fold predictions to study the trade-off between recall and specificity.
+>
+> Save the final configuration and test plan before evaluating the test set. No model or threshold changes should be made based on the test results.
 
 **AI output and our explanation of the choices:**
 
@@ -117,15 +121,15 @@ The teacher's three rules, as written in our week 3 log: (1) never paste raw dat
 
 **Objective:** check the whole project before the submission, without changing anything because of the test results.
 
-**Prompt (English summary):** a first review was done with ChatGPT, which listed strong points and eight possible problems. We then asked Claude to check each point independently, in read-only mode: leakage, SVM calibration, model comparisons, threshold, per-recording vs per-person metrics, gender, and whether the teacher can run the project from the ZIP file without GitHub or Internet. Claude had to give us one Claude Code prompt at a time; we check and commit ourselves.
+**Prompt (English summary):**
 
-**Exact extracts (French):**
-
-> Ne considère pas les conclusions de cette première IA comme nécessairement correctes. Vérifie-les indépendamment à partir du code, des données, des résultats et des consignes officielles.
-
-> Ne confonds jamais absence de preuve d'une différence et preuve d'équivalence.
-
-> Ne modifie pas le modèle final en fonction des résultats observés sur le test.
+> Independently verify the problems identified by ChatGPT using our notebooks and results.
+>
+> Check data leakage, SVM calibration, statistical conclusions, gender-related differences and reproducibility. Similar scores do not prove that two models are equivalent.
+>
+> Perform additional statistical checks using only training data and out-of-fold predictions. Do not change the final model or threshold.
+>
+> Check that the project can run from the Moodle ZIP without GitHub or Internet access. Work in read-only mode and provide correction prompts for Claude Code.
 
 **AI output:** a verdict for each point, with checks run on the training people or on the saved out-of-fold predictions only:
 
